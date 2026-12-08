@@ -82,6 +82,12 @@ function onSubmit() {
 						<UChatPromptSubmit size="sm" />
 					</template>
 				</UChatPrompt>
+				<div class="flex justify-center items-center mt-5">
+					<p class="text-[12px]">
+						ИИ - диспетчер может делать ошибки, при их обнаружении с вами свяжется дежурный диспетчер для
+						уточнения данных.
+					</p>
+				</div>
 			</template>
 		</UChatMessages>
 	</UContainer>
