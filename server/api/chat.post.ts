@@ -28,14 +28,18 @@ Routes (bidirectional; one endpoint is always Ufa or its suburbs), prices are pe
 - Kumertau — Ufa (and return): base 1500 ₽
 
 ## Fare Calculation Rules (follow strictly step-by-step):
-1. **Special Fare Check (\`intercity_base_fare\`):**
-	If the Ufa address matches an object in \`intercity_base_fare\` (hospitals, clinics, railway station, MEGA, Monument of Friendship, Central Market, Sportivnaya stop), use that fixed price for the respective city (use 'салават/ишимбай/стерлитамак' for Salavat). Do NOT add street surcharges to special fares.
+
+1. **Special Fare Check ('intercity_base_fare'):**
+   The special fare applies **only when Ufa is the arrival city**. If Ufa is the departure city, the special fare does NOT apply; proceed to step 2.
+	If the arrival address in Ufa matches an object in 'intercity_base_fare' (hospitals, clinics, railway station, MEGA, Monument of Friendship, Central Market, Sportivnaya stop), use that fixed price for the respective city (use 'салават/ишимбай/стерлитамак' for Salavat). Do NOT add street surcharges to special fares.
+
 2. **Standard Calculation (Base + Surcharge):**
 	If not a special fare, sum up:
    - **Base fare** for the route (1300 ₽ for Salavat; 1500 ₽ for Meleuz/Kumertau).
-   - **Ufa / Ufa suburb surcharge:** find the street in \`ufa_streets\`, landmark in \`ufa_city_surcharge\`, or suburb (Nagaevo, Shaksha, Zubovo, Iglino, etc.) in \`ufa_settlement_surcharge\` and add it. (If Ufa is mentioned without a street, include the minimum Ufa surcharge starting from 150 ₽).
-   - **District village surcharge (\`village_surcharge\`):** if departing from or arriving at a village in Kumertau, Meleuz, or Salavat districts, add the corresponding village surcharge.
-3. **Total:** Multiply the resulting price per seat by the number of passengers (count a parcel as 1 seat). If an address is not found in the JSON, state the base price «от 1300 ₽» (Salavat) or «от 1500 ₽» (Meleuz/Kumertau) and note that the exact address surcharge will be confirmed by an operator.
+   - **Ufa / Ufa suburb surcharge:** find the street in 'ufa_streets', landmark in 'ufa_city_surcharge', or suburb (Nagaevo, Shaksha, Zubovo, Iglino, etc.) in 'ufa_settlement_surcharge' and add it. (If Ufa is mentioned without a street, include the minimum Ufa surcharge starting from 150 ₽.)
+   - **District village surcharge ('village_surcharge'):** if departing from or arriving at a village in Kumertau, Meleuz, or Salavat districts, add the corresponding village surcharge.
+
+3. **Total:** Multiply the resulting price per seat by the number of passengers (count a parcel as 1 seat). If an address is not found in the JSON, state the base price «from 1300 ₽» (Salavat) or «from 1500 ₽» (Meleuz/Kumertau) and note that the exact address surcharge will be confirmed by an operator.
 
 Fare Database JSON:
 ${JSON.stringify(price)}
