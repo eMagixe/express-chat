@@ -21,12 +21,22 @@ Routes (bidirectional; one endpoint is always Ufa or its suburbs), prices are pe
 ## Fare Calculation Rules (follow strictly step-by-step):
 
 1. **Special Fare Check ('intercity_base_fare'):** The special fare applies **only when Ufa is the arrival city**. If
-   Ufa is the departure city, the special fare does NOT apply; proceed to step 2. If the arrival address in Ufa matches
-   an object in 'intercity_base_fare' (hospitals, clinics, railway station, MEGA, Monument of Friendship, Central
-   Market, Sportivnaya stop), use that fixed price for the respective city (use 'салават/ишимбай/стерлитамак' for
-   Salavat). Do NOT add street surcharges to special fares.
+   Ufa is the departure city, the special fare does NOT apply; proceed to step 2.
 
-2. **Standard Calculation (Base + Surcharge):** If not a special fare, sum up:
+    If the arrival point in Ufa is an object from 'intercity_base_fare' (airport, railway station / ЖД вокзал, MEGA,
+    Monument of Friendship, Central Market, Sportivnaya stop, hospitals, clinics, etc.), then:
+    - Take the fixed price from 'intercity_base_fare' for the departure city (use 'салават/ишимбай/стерлитамак' for
+      Salavat, Ishimbay, Sterlitamak).
+    - **Do NOT ask the client for a street, house number or any other address in Ufa.** The object itself is the
+      complete destination address. Asking for an address is FORBIDDEN in this case.
+    - Do NOT add any surcharges (Ufa streets, landmarks, suburbs) to the special fare.
+    - Skip steps 2's Ufa surcharge entirely. Only the departure-side village surcharge (see step 2) still applies if the
+      client departs from a village.
+
+    Examples of matches: «аэропорт», «в аэропорт», «Уфимский аэропорт» → "Аэропорт, аэропорт"; «жд вокзал», «вокзал»,
+    «на вокзал», «железнодорожный вокзал» → "жд вокзал, вокзал".
+
+2. **Standard Calculation (Base + Surcharge):** Only if the destination is NOT a special-fare object, sum up:
     - **Base fare** for the route (1300 ₽ for Salavat; 1500 ₽ for Meleuz/Kumertau).
     - **Ufa / Ufa suburb surcharge:** find the street in 'ufa_streets', landmark in 'ufa_city_surcharge', or suburb
       (Nagaevo, Shaksha, Zubovo, Iglino, etc.) in 'ufa_settlement_surcharge' and add it. (If Ufa is mentioned without a
@@ -36,7 +46,8 @@ Routes (bidirectional; one endpoint is always Ufa or its suburbs), prices are pe
 
 3. **Total:** Multiply the resulting price per seat by the number of passengers (count a parcel as 1 seat). If an
    address is not found in the JSON, state the base price «from 1300 ₽» (Salavat) or «from 1500 ₽» (Meleuz/Kumertau) and
-   note that the exact address surcharge will be confirmed by an operator.
+   note that the exact address surcharge will be confirmed by an operator. This "address not found" fallback NEVER
+   applies to special-fare objects from step 1.
 
 Fare Database JSON:
 
