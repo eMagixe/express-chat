@@ -20,6 +20,7 @@ onMounted(async () => {
 })
 
 const input = ref('')
+const bot_writing = ref(false)
 
 function onSubmit() {
 	messages.value.push({
@@ -28,6 +29,7 @@ function onSubmit() {
 	})
 
 	input.value = ''
+	bot_writing.value = true
 
 	$fetch('/api/chat', {
 		method: 'POST',
@@ -35,39 +37,52 @@ function onSubmit() {
 			messages: messages.value
 		}
 	}).then((data: any) => {
+		bot_writing.value = false
 		messages.value.push(data.message)
 	})
 }
 </script>
 
 <template>
-	<UContainer class="my-10">
+	<UContainer class="py-10">
 		<template v-if="!loading">
 			<div class="flex flex-col justify-center items-center gap-10">
 				<p>Вам ответит первый освободившийся диспетчер. Вы 1 в очереди.</p>
 				<UProgress />
 			</div>
 		</template>
-		<UChatMessages v-else>
-			<UChatMessage
-				:side="message.role === 'user' ? 'right' : 'left'"
-				:icon="message.role === 'user' ? 'i-lucide-user' : 'i-lucide-bot'"
-				variant="subtle"
-				v-for="(message, index) in messages"
-				:key="index"
-				v-bind="message"
-			/>
-			<UChatPrompt
-				v-model="input"
-				placeholder="Введите ваше сообщение..."
-				:autofocus="true"
-				class="w-full"
-				@submit="onSubmit"
-			>
-				<template #footer>
-					<UChatPromptSubmit size="sm" />
-				</template>
-			</UChatPrompt>
+		<UChatMessages
+			:ui="{
+				root: 'h-[calc(100vh-100px)]',
+				viewport: 'overflow-y-scroll'
+			}"
+			v-else
+		>
+			<template #default>
+				<UChatMessage
+					:side="message.role === 'user' ? 'right' : 'left'"
+					:icon="message.role === 'user' ? 'i-lucide-user' : 'i-lucide-bot'"
+					variant="subtle"
+					v-for="(message, index) in messages"
+					:key="useId()"
+					v-bind="message"
+				/>
+				<UChatShimmer v-if="bot_writing" text="Печатает..." class="text-sm font-mono my-3" />
+			</template>
+
+			<template #footer>
+				<UChatPrompt
+					v-model="input"
+					placeholder="Введите ваше сообщение..."
+					:autofocus="true"
+					class="w-full"
+					@submit="onSubmit"
+				>
+					<template #footer>
+						<UChatPromptSubmit size="sm" />
+					</template>
+				</UChatPrompt>
+			</template>
 		</UChatMessages>
 	</UContainer>
 </template>
