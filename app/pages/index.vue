@@ -51,13 +51,7 @@ function onSubmit() {
 				<UProgress />
 			</div>
 		</template>
-		<UChatMessages
-			:ui="{
-				root: 'h-[calc(100vh-100px)]',
-				viewport: 'overflow-y-scroll'
-			}"
-			v-else
-		>
+		<UChatMessages v-else>
 			<template #default>
 				<UChatMessage
 					:side="message.role === 'user' ? 'right' : 'left'"
