@@ -1,5 +1,6 @@
 import { Ollama } from 'ollama'
-import fs from 'fs'
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 
 const ollama = new Ollama({ host: 'http://aiagents-ollama-xoswtw-360a70-46-191-166-245.sslip.io' })
 
@@ -10,7 +11,8 @@ export default defineEventHandler(async (event) => {
 
 	const dateRu = new Date().toLocaleDateString('ru-RU')
 
-	const systemPrompt = fs.readFileSync('./system.md', 'utf-8')
+	const filePath = join(process.cwd(), 'server', 'api', 'system.md')
+	const systemPrompt = await readFile(filePath, 'utf-8')
 
 	const messages = [
 		{
