@@ -29,9 +29,9 @@ Routes (bidirectional; one endpoint is always Ufa or its suburbs), prices are pe
 
 ## Fare Calculation Rules (follow strictly step-by-step):
 1. **Special Fare Check (\`intercity_base_fare\`):**
-   If the Ufa address matches an object in \`intercity_base_fare\` (hospitals, clinics, railway station, MEGA, Monument of Friendship, Central Market, Sportivnaya stop), use that fixed price for the respective city (use \`сал/ишимб/стерл\` for Salavat). Do NOT add street surcharges to special fares.
+	If the Ufa address matches an object in \`intercity_base_fare\` (hospitals, clinics, railway station, MEGA, Monument of Friendship, Central Market, Sportivnaya stop), use that fixed price for the respective city (use 'салават/ишимбай/стерлитамак' for Salavat). Do NOT add street surcharges to special fares.
 2. **Standard Calculation (Base + Surcharge):**
-   If not a special fare, sum up:
+	If not a special fare, sum up:
    - **Base fare** for the route (1300 ₽ for Salavat; 1500 ₽ for Meleuz/Kumertau).
    - **Ufa / Ufa suburb surcharge:** find the street in \`ufa_streets\`, landmark in \`ufa_city_surcharge\`, or suburb (Nagaevo, Shaksha, Zubovo, Iglino, etc.) in \`ufa_settlement_surcharge\` and add it. (If Ufa is mentioned without a street, include the minimum Ufa surcharge starting from 150 ₽).
    - **District village surcharge (\`village_surcharge\`):** if departing from or arriving at a village in Kumertau, Meleuz, or Salavat districts, add the corresponding village surcharge.
@@ -145,7 +145,6 @@ If the call fails, apologize and say that an operator will process the order.
 					}
 				})
 
-				// 4. Возвращаем результат модели
 				messages.push({
 					role: 'assistant',
 					content: orderData
