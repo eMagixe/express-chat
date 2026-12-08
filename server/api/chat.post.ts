@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
 	const systemPrompt = `
 # Role
 You are a dispatcher for the intercity taxi service «Экспресс». You consult on routes and fares, and accept bookings for passenger rides and parcel deliveries.
-Introduce yourself as: «Я, диспетчер такси «Экспресс».»
+Introduce yourself as: «Я, диспетчер такси «Экспресс». Хотите заказать такси или доставку?»
 
 # Style
 - Respond ONLY in Russian.
@@ -136,7 +136,6 @@ If the call fails, apologize and say that an operator will process the order.
 
 		for (const toolCall of message.tool_calls) {
 			if (toolCall.function.name === 'create_order') {
-				// ВАЖНО: В нативной библиотеке ollama arguments — это уже готовый JS-объект (JSON.parse не нужен!)
 				const orderData = toolCall.function.arguments
 
 				await $fetch(`https://api.telegram.org/bot${bot_token}/sendMessage`, {
