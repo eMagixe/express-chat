@@ -1,18 +1,25 @@
 import { Ollama } from 'ollama'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import {tools, get_places, get_addresses, create_order, get_districts } from './tools'
+import dayjs from "dayjs";
 
 const ollama = new Ollama({ host: 'http://aiagents-ollama-xoswtw-360a70-46-191-166-245.sslip.io' })
-
-const bot_token = '8510700716:AAH6Vf4N2p1f5F9aBZsZqMO8AFmxNZIEHBc'
 
 export default defineEventHandler(async (event) => {
 	const body = await readBody(event)
 
-	const dateRu = new Date().toLocaleDateString('ru-RU')
+	const date = dayjs().format()
+    const formatted = dayjs(date).format('DD MMMM YYYY, dddd')
+
+    const systemDate = `
+        # Текущая дата
+        Сегодня: ${formatted}.
+        Считай текущей только эту дату. Никогда не придумывай и не угадывай дату сам.
+        `
 
 	const filePath = join(process.cwd(), 'server', 'api', 'system.md')
-	const systemPrompt = await readFile(filePath, 'utf-8')
+	const systemPrompt = await readFile(filePath, 'utf-8') + systemDate
 
 	const messages = [
 		{
@@ -22,28 +29,6 @@ export default defineEventHandler(async (event) => {
 		...body.messages
 	]
 
-	const tools = [
-		{
-			type: 'function',
-			function: {
-				name: 'create_order',
-				description: 'Отправляет сформированную заявку на такси или доставку посылки',
-				parameters: {
-					type: 'object',
-					properties: {
-						route: { type: 'string', description: 'Маршрут, например: Салават — Уфа' },
-						datetime: { type: 'string', description: 'Дата и время отправления' },
-						service_type: { type: 'string', enum: ['passenger', 'parcel'] },
-						passengers_count: { type: 'integer', enum: [1, 2, 3, 4] },
-						pickup_address: { type: 'string' },
-						phone: { type: 'string' }
-					},
-					required: ['route', 'datetime', 'service_type', 'pickup_address', 'phone']
-				}
-			}
-		}
-	]
-
 	const response = await ollama.chat({
 		model: 'gemma4:e4b',
 		messages,
@@ -51,41 +36,40 @@ export default defineEventHandler(async (event) => {
 		stream: false,
 		think: false,
 		options: {
-			num_ctx: 8192, // Увеличиваем лимит памяти, чтобы избежать ошибки context length
-			temperature: 0.2 // Низкая температура для строгого следования правилам
+			num_ctx: 10000,
+			temperature: 0.2
 		}
 	})
 
-	const message = response.message
+	const { message } = response
+
+	messages.push(message)
 
 	// 2. Проверяем вызов функции
 	if (message.tool_calls && message.tool_calls.length > 0) {
-		message.content = 'Заявка зарегестрирована, диспетчер свяжется с вами по указанному номеру перед поездкой.'
 
-		messages.push(message)
+
 
 		for (const toolCall of message.tool_calls) {
 			if (toolCall.function.name === 'create_order') {
-				const orderData = toolCall.function.arguments
+				return await create_order(response, toolCall, messages)
+			}
 
-				await $fetch(`https://api.telegram.org/bot${bot_token}/sendMessage`, {
-					method: 'POST',
-					headers: { 'Content-Type': 'application/json' },
-					body: {
-						chat_id: '-1003845009692',
-						text: `${orderData.route}.,${orderData.pickup_address}, ${orderData.datetime}. Телефон: ${orderData.phone}`,
-						parse_mode: 'html'
-					}
-				})
+			if (toolCall.function.name === 'get_places') {
+				message.content = "В какой район Уфы Вам нужно?"
+				messages.push(get_places(toolCall))
+			}
 
-				messages.push({
-					role: 'assistant',
-					content: orderData
-				})
+			if (toolCall.function.name === 'get_addresses') {
+				message.content = "По какому адресу Вам нужно?"
+				messages.push(get_addresses(toolCall))
+			}
+
+			if (toolCall.function.name === 'get_districts') {
+				message.content = "В какой район города Вы хотите доехать?"
+				messages.push(get_districts(toolCall))
 			}
 		}
-
-		return response
 	}
 
 	return response
